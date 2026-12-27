@@ -11,15 +11,12 @@ function listen(t, speed = 1) {
   };
   speechSynthesis.speak(u);
 }
-function audioBox(t) {
-  let i = playing.push(t) - 1;
-  return (
-    '<div class="bar"><button onclick="listen(playing[' +
-    i +
-    '])">▶ Ouvir</button><button onclick="listen(playing[' +
-    i +
-    '],.78)">0,78× Lento</button></div>'
-  );
+function audioBox(text) {
+  const index = playing.push(text) - 1;
+  return `<div class="bar">
+  <button data-audio="${index}">▶ Ouvir</button>
+  <button data-audio="${index}" data-rate="0.78">0,78× Lento</button>
+ </div>`;
 }
 async function record() {
   if (rec?.state === "recording") {

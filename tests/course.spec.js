@@ -119,3 +119,36 @@ test("oferece alternativa quando o microfone está bloqueado", async ({
   await expect(page.locator("#msg")).toContainText("Microfone indisponível");
   await expect(page.locator("#mic")).toBeEnabled();
 });
+
+test("rodapé da aula fica acessível sem painéis sobrepostos", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 393, height: 720 });
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  for (const name of ["Concluir aula ✓", "Ver plano", "Próxima →"]) {
+    const button = page.getByRole("button", { name, exact: true });
+    await expect(button).toBeInViewport();
+    expect(
+      await button.evaluate((el) => {
+        const rect = el.getBoundingClientRect();
+        return [0.1, 0.5, 0.9].every((x) =>
+          [0.2, 0.5, 0.8].every((y) =>
+            el.contains(
+              document.elementFromPoint(
+                rect.left + x * rect.width,
+                rect.top + y * rect.height,
+              ),
+            ),
+          ),
+        );
+      }),
+    ).toBe(true);
+  }
+  await page.getByRole("button", { name: "Ver plano" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Plano de 240 dias",
+  );
+  await page.getByRole("button", { name: "Hoje" }).click();
+  await page.getByRole("button", { name: "Concluir aula ✓" }).click();
+  await expect(page.getByText("Treino salvo ✓")).toBeVisible();
+});

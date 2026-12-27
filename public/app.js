@@ -105,9 +105,9 @@ function quiz(prompt, good, bad, clue) {
     opts
       .map(
         (x) =>
-          '<button class="wide" onclick="answer(this,' +
+          '<button class="wide" data-correct="' +
           (x === good) +
-          ')">' +
+          '">' +
           x +
           "</button>",
       )
@@ -211,14 +211,14 @@ function lesson(dayNumber) {
           )
         : line("Hello! What is your name?", translation)),
   ][activity]();
-  app.innerHTML = `<div class="panel"><div class="row"><small>Dia ${dayNumber} / 240 · Mês ${monthIndex + 1}</small><button class="lime" id="timer" onclick="timer()">Iniciar 15 min</button></div><h1>${topic}</h1>${modes[activity]} · ${count()} concluídas<progress value="${count()}" max="240"></progress></div>
+  app.innerHTML = `<div class="panel"><div class="row"><small>Dia ${dayNumber} / 240 · Mês ${monthIndex + 1}</small><button class="lime" id="timer" data-action="timer">Iniciar 15 min</button></div><h1>${topic}</h1>${modes[activity]} · ${count()} concluídas<progress value="${count()}" max="240"></progress></div>
 <section><small>01 · Relembre · 2 min</small><p>${reviewTopics.length ? "Responda sem ler. Depois abra o texto para conferir." : dayNumber === 1 ? "Diga “Hi” (oi). Se conseguir, acrescente seu nome. Não precisa formar uma frase longa." : "Diga seu nome e cumprimente um colega sem ler."}</p>${reviewTopics.map((i) => line(topics[i].question, topics[i].translation + " • " + topics[i].example)).join("")}</section>
 <section><small>02 · ${modes[activity]} · 4 min</small><p>${tasks[activity]}</p>${body}<details><summary>Pista de inglês</summary><p>${hint}</p><p>${example} → ${meaning}</p></details></section>
 <section><small>03 · Sua vez · 5 min</small><h2>${dayNumber % 30 ? "Fale e escute" : "Desafio do mês"}</h2><p>${dayNumber % 30 ? (activity === 3 ? "Diga a resposta e cite o trecho que justifica sua escolha." : monthIndex < 2 ? "Fale uma frase curta. Escute o modelo e tente de novo, sem ler." : "Grave uma resposta sua, escute e refaça com um detalhe diferente.") : goals[monthIndex] + " Salve o áudio e compare depois."}</p>
-<button class="dark" id="mic" onclick="record()">● Gravar resposta</button><div id="take"></div><div id="msg"></div><p class="muted">Até 2 min. Salve antes de regravar ou sair da aula. O site não envia sua gravação.</p>
+<button class="dark" id="mic" data-action="record">● Gravar resposta</button><div id="take"></div><div id="msg"></div><p class="muted">Até 2 min. Salve antes de regravar ou sair da aula. O site não envia sua gravação.</p>
 <details><summary>Conferir com o modelo</summary>${activity === 3 ? "<p>" + correct + " • " + passage + "</p>" + audioBox(passage) : "<blockquote>" + example + "</blockquote>" + meaning + audioBox(example) + "<hr>" + followUp + " → " + followUpPt + audioBox(followUp) + "<blockquote>" + reply + "</blockquote>" + replyPt + audioBox(reply)}<p>Exemplo fictício. Adapte os fatos à sua experiência.</p></details></section>
 <section><small>04 · Corrija · 3 min</small><h2>Como foi?</h2>${["Entendi a ideia principal", "Respondi sem copiar", "Usei a expressão no contexto certo", "Repeti mudando um detalhe"].map((v, i) => '<label><input type="checkbox" id="m' + i + '"> ' + v + "</label>").join("")}<p id="advice"></p><textarea id="note" rows="2" placeholder="Anote uma frase para amanhã…" aria-label="Notas"></textarea></section>
-<section><small>05 · Fechamento · 1 min</small><p>Sem olhar, repita o que quer lembrar amanhã.</p><details><summary>Tenho mais 5 minutos</summary><p>Abra o <a href="${links[monthIndex]}" target="_blank" rel="noopener">material do mês ↗</a>. ${monthIndex === 3 || monthIndex === 5 ? "Encontre uma instrução e explique a ação em inglês." : "Escolha um áudio ou vídeo. Escute 20 segundos, confira a transcrição e imite uma frase."}</p></details><button class="dark" onclick="finish()">${progress.done ? "Atualizar e avançar" : "Concluir aula ✓"}</button></section><div class="row">${dayNumber > 1 ? '<button onclick="lesson(day-1)">← Anterior</button>' : ""}<button onclick="plan()">Ver plano</button>${dayNumber < 240 ? '<button onclick="lesson(day+1)">Próxima →</button>' : ""}</div>`;
+<section><small>05 · Fechamento · 1 min</small><p>Sem olhar, repita o que quer lembrar amanhã.</p><details><summary>Tenho mais 5 minutos</summary><p>Abra o <a href="${links[monthIndex]}" target="_blank" rel="noopener">material do mês ↗</a>. ${monthIndex === 3 || monthIndex === 5 ? "Encontre uma instrução e explique a ação em inglês." : "Escolha um áudio ou vídeo. Escute 20 segundos, confira a transcrição e imite uma frase."}</p></details><button class="dark" data-action="finish">${progress.done ? "Atualizar e avançar" : "Concluir aula ✓"}</button></section><div class="row">${dayNumber > 1 ? '<button data-action="previous">← Anterior</button>' : ""}<button data-action="plan">Ver plano</button>${dayNumber < 240 ? '<button data-action="next">Próxima →</button>' : ""}</div>`;
   $("note").value = progress.note || "";
   if ($("writing")) $("writing").value = progress.writing || "";
   for (let i = 0; i < 4; i++) $("m" + i).checked = !!progress.marks?.[i];
@@ -258,7 +258,7 @@ function finish() {
     n +
     " concluído</small><h1>Treino salvo ✓</h1><p>" +
     count() +
-    ' de 240 aulas. Volte amanhã para praticar.</p><button class="lime" onclick="lesson(next())">Continuar</button></div>';
+    ' de 240 aulas. Volte amanhã para praticar.</p><button class="lime" data-action="resume">Continuar</button></div>';
   app.oninput = null;
 }
 function plan() {
@@ -293,9 +293,9 @@ function plan() {
                 modes
                   .map(
                     (v, x) =>
-                      '<button class="wide" onclick="lesson(' +
+                      '<button class="wide" data-day="' +
                       (a + x) +
-                      ')">' +
+                      '">' +
                       (data[a + x]?.done ? "✓ " : "") +
                       (a + x) +
                       " · " +
@@ -317,7 +317,7 @@ function stats() {
   app.innerHTML =
     "<h1>Histórico</h1><section><h2>" +
     count() +
-    ' de 240 aulas</h2><p>Autoavaliação de 0 a 4. Refaça as aulas com menos de 3 pontos. Nos dias 30, 60, 90, 120, 150, 180, 210 e 240, repita a apresentação do dia 1 e compare suas gravações.</p><p>Os dados ficam neste navegador. Limpar os dados do site pode apagá-los. Exporte semanalmente. O backup não inclui áudio.</p><button onclick="backup()">Exportar JSON</button> <label class="btn">Importar<input hidden type="file" accept=".json" onchange="restore(this)"></label></section><section id="logs"></section>';
+    ' de 240 aulas</h2><p>Autoavaliação de 0 a 4. Refaça as aulas com menos de 3 pontos. Nos dias 30, 60, 90, 120, 150, 180, 210 e 240, repita a apresentação do dia 1 e compare suas gravações.</p><p>Os dados ficam neste navegador. Limpar os dados do site pode apagá-los. Exporte semanalmente. O backup não inclui áudio.</p><button data-action="backup">Exportar JSON</button> <label class="btn">Importar<input hidden type="file" accept=".json" data-backup></label></section><section id="logs"></section>';
   for (let n = 240; n; n--)
     if (data[n]?.done) {
       let e = document.createElement("button");
@@ -357,3 +357,29 @@ async function restore(input) {
 }
 if (count() === 240) stats();
 else lesson(next());
+
+const actions = {
+  resume: () => lesson(next()),
+  previous: () => lesson(day - 1),
+  next: () => lesson(day + 1),
+  plan,
+  stats,
+  backup,
+  timer,
+  record,
+  finish,
+};
+document.addEventListener("click", (event) => {
+  const button = event.target.closest("button");
+  if (!button) return;
+  const controls = button.dataset;
+  if (controls.action) actions[controls.action]();
+  else if (controls.day) lesson(Number(controls.day));
+  else if (controls.correct !== undefined)
+    answer(button, controls.correct === "true");
+  else if (controls.audio !== undefined)
+    listen(playing[controls.audio], Number(controls.rate || 1));
+});
+document.addEventListener("change", (event) => {
+  if (event.target.matches("input[data-backup]")) restore(event.target);
+});
